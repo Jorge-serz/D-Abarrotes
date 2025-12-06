@@ -1,0 +1,128 @@
+from flask import Flask, request, jsonify
+
+app = Flask(__name__)
+
+# ------------------ CATÁLOGO REALISTA ------------------
+
+productos = [
+    {
+        "id": 1,
+        "nombre": "Arroz Súper Extra",
+        "marca": "La Sierra",
+        "precio": 20,
+        "stock": 150,
+        "presentacion": "Bolsa 1kg",
+        "categoria": "Granos",
+        "imagen": "https://ejemplo.com/arroz.jpg"
+    },
+    {
+        "id": 2,
+        "nombre": "Azúcar Estándar",
+        "marca": "Zulka",
+        "precio": 18,
+        "stock": 200,
+        "presentacion": "Bolsa 1kg",
+        "categoria": "Granos",
+        "imagen": "https://ejemplo.com/azucar.jpg"
+    },
+    {
+        "id": 3,
+        "nombre": "Leche Entera",
+        "marca": "Lala",
+        "precio": 25,
+        "stock": 90,
+        "presentacion": "Caja 1L",
+        "categoria": "Lácteos",
+        "imagen": "https://ejemplo.com/leche.jpg"
+    },
+    {
+        "id": 4,
+        "nombre": "Detergente en polvo",
+        "marca": "Ariel",
+        "precio": 40,
+        "stock": 50,
+        "presentacion": "Bolsa 800g",
+        "categoria": "Limpieza",
+        "imagen": "https://ejemplo.com/detergente.jpg"
+    },
+    {
+        "id": 5,
+        "nombre": "Refresco Cola 600ml",
+        "marca": "Coca-Cola",
+        "precio": 17,
+        "stock": 120,
+        "presentacion": "Botella 600ml",
+        "categoria": "Bebidas",
+        "imagen": "https://ejemplo.com/refresco.jpg"
+    }
+]
+
+categorias = [
+    "Granos", "Lácteos", "Limpieza", "Bebidas", "Abarrotes",
+    "Perecederos", "Botanas", "Enlatados"
+]
+
+carrito = []
+
+
+# ------------------ READ ------------------
+
+@app.route("/productos", methods=["GET"])
+def obtener_productos():
+    return jsonify(productos)
+
+
+@app.route("/categorias", methods=["GET"])
+def obtener_categorias():
+    return jsonify(categorias)
+
+
+# ------------------ CREATE ------------------
+
+@app.route("/carrito", methods=["POST"])
+def agregar_carrito():
+    data = request.get_json()
+    carrito.append(data)
+    return jsonify({"mensaje": "Producto agregado al carrito", "carrito": carrito})
+
+
+@app.route("/pedido", methods=["POST"])
+def enviar_pedido():
+    data = request.get_json()
+    return jsonify({
+        "mensaje": "Pedido recibido correctamente",
+        "folio": "PED-2025-001",
+        "estado": "Pendiente de confirmación",
+        "detalle_pedido": data
+    })
+
+
+# ------------------ UPDATE ------------------
+
+@app.route("/carrito/<int:indice>", methods=["PUT"])
+def actualizar_carrito(indice):
+    data = request.get_json()
+    if indice < len(carrito):
+        carrito[indice] = data
+        return jsonify({"mensaje": "Producto actualizado", "carrito": carrito})
+    else:
+        return jsonify({"error": "Índice no válido"}), 400
+
+
+# ------------------ DELETE ------------------
+
+@app.route("/carrito/<int:indice>", methods=["DELETE"])
+def eliminar_carrito(indice):
+    if indice < len(carrito):
+        eliminado = carrito.pop(indice)
+        return jsonify({
+            "mensaje": "Producto eliminado",
+            "producto_eliminado": eliminado
+        })
+    else:
+        return jsonify({"error": "Índice no válido"}), 400
+
+
+# ------------------ SERVIDOR ------------------
+
+app.run(host="0.0.0.0", port=8080)
